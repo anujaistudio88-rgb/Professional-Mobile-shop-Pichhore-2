@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shiva Mobile Shop Pichhore</title><meta name="description" content="Shiva Mobile Shop Pichhore - New Mobile, Second Hand Phone, Earbuds, Charger, Repair">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6fb;color:#111;padding-bottom:78px}
+header{position:sticky;top:0;z-index:20;background:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px #0001}
+.logo{width:46px;height:46px;border-radius:50%;background:#6d28d9;color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}
+.logo img,.ownerimg{width:100%;height:100%;object-fit:cover}header h1{font-size:19px;margin:0}header small{color:#666}
+.bell{margin-left:auto;font-size:24px;background:none;border:0;position:relative}.dot{position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:red;display:none}
+.wrap{max-width:760px;margin:auto;padding:12px}.banner{background:linear-gradient(120deg,#1d4ed8,#7c3aed);color:#fff;border-radius:18px;padding:22px;margin:8px 0}
+.banner h2{margin:0;font-size:28px}.banner p{margin:6px 0 0}
+.rail{display:flex;gap:12px;overflow:auto;padding:10px 2px}.railitem{min-width:92px;text-align:center;cursor:pointer}.railitem img{width:86px;height:86px;object-fit:contain;background:#fff;border-radius:50%;padding:8px;border:3px solid transparent}
+.railitem.sel img{border-color:#2563eb}.railitem div{font-size:12px;font-weight:700;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px #0001;cursor:pointer}
+.card img{width:100%;height:150px;object-fit:contain;background:#fff}.price{font-size:20px;font-weight:800}.mrp{text-decoration:line-through;color:#888;font-size:13px}
+.btn{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin:6px 0}
+.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn.grey{background:#e5e7eb;color:#111}.btn.wa{background:#25d366}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin:6px 0;background:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd;z-index:20}
+nav button{background:none;border:0;font-weight:700;cursor:pointer}nav button.on{color:#2563eb}
+.modal{position:fixed;inset:0;background:#0008;z-index:50;display:none;align-items:flex-end}.sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+.chips{display:flex;gap:8px;overflow:auto;padding:8px 0}.chip{border:1px solid #ccc;background:#fff;border-radius:99px;padding:8px 14px;white-space:nowrap;cursor:pointer}.chip.on{background:#2563eb;color:#fff}
+.detail img.main{width:100%;height:300px;object-fit:contain;background:#fff;border-radius:16px}.revphotos{display:flex;gap:8px;overflow:auto}.revphotos img{width:110px;height:110px;object-fit:cover;border-radius:12px}
+.err{color:red;font-weight:700}.ownerpic{width:96px;height:96px;border-radius:50%;background:#ddd;margin:auto;overflow:hidden;display:grid;place-items:center;font-size:36px}
+label{font-size:13px;font-weight:700;color:#444}h3{margin:18px 0 6px}.row{display:flex;gap:8px}.row>*{flex:1}
+</style></head><body>
+<header><div class="logo" id="logoBox">S</div><div><h1 id="shopName">Shiva Mobile Shop</h1><small id="shopLoc">Pichhore</small></div>
+<button class="bell" onclick="openLogin('bell')">🔔<span class="dot" id="bellDot"></span></button></header>
+<div class="wrap" id="app"></div><nav id="nav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAD0UCA2-0xkh5AaTpoM-uFyIL5v0YlsdM",authDomain:"profetional-shop-pichhore.firebaseapp.com",projectId:"profetional-shop-pichhore",storageBucket:"profetional-shop-pichhore.firebasestorage.app",messagingSenderId:"75422801356",appId:"1:75422801356:web:802fa693df6220a9381169",measurementId:"G-VMCVC41C6L"};
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
+const ref=db.collection("shops").doc("primium-mobile-shop-pichhore");
+let S=null,page="home",cat="All",selId=null,owner=false,loginFrom="";
+const seed={settings:{shopName:"Shiva Mobile Shop",ownerName:"Anuj",location:"Pichhore",phone:"8817017640",about:"Mobile, accessories aur repair ki best dukaan.",instagramUrl:"",youtubeUrl:"",logo:"",ownerPhoto:""},auth:{username:"Anuj",password:"123456"},
+products:[{id:"p1",name:"Samsung Galaxy M35 5G",brand:"Samsung",category:"Mobile",price:14999,mrp:19999,ram:"6GB",storage:"128GB",battery:"6000mAh",details:"5G mobile, badi battery.",img:"",reviewPhotos:[],specs:{}},
+{id:"p2",name:"Vivo Y28",brand:"Vivo",category:"Mobile",price:11999,mrp:14999,ram:"6GB",storage:"128GB",battery:"6000mAh",details:"",img:"",reviewPhotos:[],specs:{}},
+{id:"p3",name:"Wireless Earbuds",brand:"boAt",category:"Earbuds",price:999,mrp:2999,details:"",img:"",reviewPhotos:[],specs:{Bluetooth:"5.3","Play Time":"40 hours"}}],reviews:[],repairs:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function save(){await ref.set(S)}
+ref.onSnapshot(async d=>{if(!d.exists){S=JSON.parse(JSON.stringify(seed));await save()}else{S=d.data();S.settings={...seed.settings,...S.settings};S.auth=S.auth||seed.auth;S.products=S.products||[];S.reviews=S.reviews||[];S.repairs=S.repairs||[]}render()},e=>{$("app").innerHTML="<p class=err>Firebase connect nahi hua: "+esc(e.message)+"</p>"});
+function render(){if(!S)return;$("shopName").textContent=S.settings.shopName;$("shopLoc").textContent=S.settings.location;
+$("logoBox").innerHTML=S.settings.logo?`<img src="${S.settings.logo}">`:esc((S.settings.shopName||"S")[0]);
+$("bellDot").style.display=(S.repairs.some(r=>r.status=="pending")||S.reviews.some(r=>r.status=="pending"))?"block":"none";
+$("nav").innerHTML=[["home","🏠 Home"],["category","▦ Category"],["repair","🔧 Repair"],["profile","👤 Profile"]].map(x=>`<button class="${page==x[0]?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");
+if(page=="home")home();else if(page=="category")category();else if(page=="repair")repairPage();else profile();}
+function go(p){page=p;render();scrollTo(0,0)}
+function card(p){return`<div class="card" onclick="detail('${p.id}')">${p.img?`<img src="${p.img}">`:`<div style="height:150px;display:grid;place-items:center;font-size:54px">📱</div>`}<b>${esc(p.name)}</b><div>${esc(p.brand)} ${esc(p.ram||"")} ${esc(p.storage||"")}</div><div class="price">₹${(+p.price).toLocaleString("en-IN")} <span class="mrp">${p.mrp?"₹"+(+p.mrp).toLocaleString("en-IN"):""}</span></div></div>`}
+function home(){const mobiles=S.products.filter(p=>p.category=="Mobile"||p.category=="Second Hand Phone");const sel=S.products.find(p=>p.id==selId)||mobiles[0];
+$("app").innerHTML=`<div class="banner"><h2>Exchange Bonus</h2><p>Purane phone par <b>₹2,000 tak</b> extra bonus</p></div><h3>Pick Your Phone</h3>
+<div class="rail">${mobiles.map(p=>`<div class="railitem ${sel&&sel.id==p.id?"sel":""}" onclick="selId='${p.id}';render()">${p.img?`<img src="${p.img}">`:`<div style="font-size:54px">📱</div>`}<div>${esc(p.name)}</div></div>`).join("")}</div>
+${sel?detailHtml(sel):""}<h3>Sab Products</h3><div class="grid">${S.products.map(card).join("")}</div>`}
+function detailHtml(p){const ph=S.settings.phone;const msg=encodeURIComponent("Namaste, mujhe "+p.name+" ₹"+p.price+" wala chahiye.");
+return`<div class="detail card" style="cursor:default">${p.img?`<img class="main" src="${p.img}">`:""}<h2>${esc(p.name)}</h2>
+<div class="price">₹${(+p.price).toLocaleString("en-IN")} <span class="mrp">${p.mrp?"₹"+(+p.mrp).toLocaleString("en-IN"):""}</span></div>
+<p>${[p.brand,p.ram,p.storage,p.battery].filter(Boolean).map(esc).join(" • ")}</p>
+${Object.entries(p.specs||{}).map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("")}<p>${esc(p.details||"")}</p>
+${(p.reviewPhotos||[]).length?`<h3>Review Photos</h3><div class="revphotos">${p.reviewPhotos.map(x=>`<img src="${x}">`).join("")}</div>`:""}
+<button class="btn wa" onclick="window.open('https://wa.me/91${ph}?text=${msg}')">WhatsApp pe Order</button>
+<button class="btn" onclick="location.href='tel:${ph}'">Call Karein</button>
+<h3>Reviews</h3>${S.reviews.filter(r=>r.product==p.name&&r.status=="approved").map(r=>`<p>⭐${r.rating} <b>${esc(r.name)}</b><br>${esc(r.text)}</p>`).join("")||"<p>Abhi review nahi h.</p>"}
+<input id="rvName" placeholder="Aapka naam"><select id="rvRate"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+<textarea id="rvText" placeholder="Review likho"></textarea><button class="btn grey" onclick="submitReview('${esc(p.name)}')">Review Bhejo</button></div>`}
+function detail(id){selId=id;page="home";render();setTimeout(()=>scrollTo(0,420),50)}
+async function submitReview(product){const name=$("rvName").value.trim(),text=$("rvText").value.trim();if(!name||!text)return alert("Naam aur review dono likho");
+S.reviews.push({id:Date.now(),name,product,rating:+$("rvRate").value,text,status:"pending"});await save();alert("Review bhej diya, owner approve karega fir dikhega.")}
+function category(){const cs=["All",...new Set(S.products.map(p=>p.category))];
+$("app").innerHTML=`<h2>Category</h2><div class="chips">${cs.map(c=>`<button class="chip ${cat==c?"on":""}" onclick="cat='${c}';render()">${esc(c)}</button>`).join("")}</div>
+<div class="grid">${S.products.filter(p=>cat=="All"||p.category==cat).map(card).join("")}</div>`}
+function repairPage(){$("app").innerHTML=`<h2>Mobile Repair</h2><div class="card" style="cursor:default">
+<input id="rpName" placeholder="Aapka naam"><input id="rpPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number">
+<input id="rpModel" placeholder="Mobile model"><textarea id="rpProblem" placeholder="Problem likho - screen, battery, charging..."></textarea>
+<button class="btn" onclick="submitRepair()">Repair Request Bhejo</button></div>
+<h3>Repair Offers</h3><div class="card" style="cursor:default"><p>📱 Screen Change - model ke hisab se rate</p><p>🔋 Battery Change - warranty ke sath</p><p>🔌 Charging Problem - pehle check free</p></div>`}
+async function submitRepair(){const name=$("rpName").value.trim(),phone=$("rpPhone").value.trim(),model=$("rpModel").value.trim(),problem=$("rpProblem").value.trim();
+if(!name||phone.length!=10||!model||!problem)return alert("Sab dabbe bharo, number 10 digit ka ho");
+S.repairs.push({id:Date.now(),name,phone,model,problem,status:"pending"});await save();alert("Request bhej di, dukaan wala jald baat karega.")}
+function profile(){const s=S.settings;$("app").innerHTML=`<div style="text-align:center;padding:16px">
+<div class="ownerpic">${s.ownerPhoto?`<img class="ownerimg" src="${s.ownerPhoto}">`:"👤"}</div><h2>${esc(s.ownerName)}</h2><p>${esc(s.shopName)}, ${esc(s.location)}</p><p>${esc(s.about)}</p>
+<div class="row"><button class="btn wa" onclick="window.open('https://wa.me/91${s.phone}')">WhatsApp</button><button class="btn" onclick="location.href='tel:${s.phone}'">Call</button></div>
+<div class="row"><button class="btn grey" onclick="openLink('${esc(s.instagramUrl)}')">Instagram</button><button class="btn grey" onclick="openLink('${esc(s.youtubeUrl)}')">YouTube</button></div>
+<button class="btn" onclick="openLogin('profile')">Owner Login to Continue</button></div>`}
+function openLink(u){if(!u)return alert("Owner ne abhi link nahi dala h");window.open(u.startsWith("http")?u:"https://"+u)}
+function show(html){$("sheet").innerHTML=html;$("modal").style.display="flex"}function closeM(){$("modal").style.display="none"}
+$("modal").onclick=e=>{if(e.target.id=="modal")closeM()};
+function openLogin(from){loginFrom=from;show(`<h2>Owner Login</h2><input id="lu" placeholder="Name" autocomplete="off">
+<input id="lp" type="password" placeholder="Password"><p class="err" id="lerr"></p><button class="btn" onclick="doLogin()">Login</button>
+<button class="btn grey" onclick="changePassStep1()">Username Password Change</button><button class="btn grey" onclick="closeM()">Band Karo</button>`)}
+function doLogin(){if($("lu").value===S.auth.username&&$("lp").value===S.auth.password){owner=true;dashboard()}else{$("lerr").textContent="Galat Username / Password hai"}}
+function changePassStep1(){show(`<h2>Username Password Change</h2><p>Pehle abhi wala username password dalo</p>
+<input id="cu" placeholder="Name"><input id="cp" type="password" placeholder="Password"><p class="err" id="cerr"></p>
+<button class="btn" onclick="changePassStep2()">Aage Badho</button><button class="btn grey" onclick="openLogin(loginFrom)">Peeche</button>`)}
+function changePassStep2(){if($("cu").value!==S.auth.username||$("cp").value!==S.auth.password){$("cerr").textContent="Galat Username / Password hai";return}
+show(`<h2>Username Password Change</h2><p>Abhi wala Username: <b>${esc(S.auth.username)}</b><br>Abhi wala Password: <b>${esc(S.auth.password)}</b></p>
+<label>Naya Username (na badalna ho to khali chhodo)</label><input id="nu" placeholder="Naya Username">
+<label>Naya Password (na badalna ho to khali chhodo)</label><input id="np" placeholder="Naya Password">
+<button class="btn green" onclick="saveNewAuth()">Save Karo</button>`)}
+async function saveNewAuth(){const nu=$("nu").value.trim(),np=$("np").value.trim();if(nu)S.auth.username=nu;if(np)S.auth.password=np;await save();alert("Ho gaya. Ab naya wala hi chalega sab jagah.");openLogin(loginFrom)}
+function dashboard(){const pendR=S.repairs.filter(r=>r.status=="pending"),accR=S.repairs.filter(r=>r.status=="accepted"),pendV=S.reviews.filter(r=>r.status=="pending");
+show(`<h2>Owner Dashboard</h2><button class="btn green" onclick="addProductStep1()">➕ Add Product</button>
+<h3>🔧 Repair Requests (${pendR.length})</h3>${pendR.map(r=>`<div class="card" style="cursor:default;margin:8px 0"><b>${esc(r.name)}</b> ${esc(r.phone)}<br>${esc(r.model)}<br>${esc(r.problem)}
+<div class="row"><button class="btn green" onclick="decideRepair(${r.id},true)">Accept</button><button class="btn red" onclick="decideRepair(${r.id},false)">Deny</button></div></div>`).join("")||"<p>Koi nayi request nahi.</p>"}
+<h3>✅ Accepted Repair</h3>${accR.map(r=>`<div class="card" style="cursor:default;margin:8px 0"><b>${esc(r.name)}</b> ${esc(r.phone)}<br>${esc(r.model)} - ${esc(r.problem)}
+<div class="row"><button class="btn wa" onclick="window.open('https://wa.me/91${r.phone}')">WhatsApp pe baat</button><button class="btn" onclick="location.href='tel:${r.phone}'">Call karein</button></div>
+<button class="btn grey" onclick="repairDone(${r.id})">Kaam Ho Gaya</button></div>`).join("")||"<p>Koi nahi.</p>"}
+<h3>⭐ Review Approval (${pendV.length})</h3>${pendV.map(r=>`<div class="card" style="cursor:default;margin:8px 0">⭐${r.rating} <b>${esc(r.name)}</b> - ${esc(r.product)}<br>${esc(r.text)}
+<div class="row"><button class="btn green" onclick="decideReview(${r.id},true)">✔ Sahi</button><button class="btn red" onclick="decideReview(${r.id},false)">✘ Galat</button></div></div>`).join("")||"<p>Koi review nahi ruka h.</p>"}
+<h3>Dukaan Setting</h3><label>Shop Name</label><input id="stShop" value="${esc(S.settings.shopName)}">
+<label>Owner Name</label><input id="stOwner" value="${esc(S.settings.ownerName)}"><label>Location</label><input id="stLoc" value="${esc(S.settings.location)}">
+<label>Mobile Number</label><input id="stPhone" value="${esc(S.settings.phone)}">
+<button class="btn grey" onclick="pickPhoto('ownerPhoto')">Owner Photo Change</button>
+<button class="btn grey" onclick="pickPhoto('logo')">Upload Shop Logo</button>
+<label>Instagram Link</label><input id="stInsta" value="${esc(S.settings.instagramUrl)}" placeholder="Instagram link dalo">
+<label>YouTube Link</label><input id="stYt" value="${esc(S.settings.youtubeUrl)}" placeholder="YouTube link dalo">
+<label>About</label><textarea id="stAbout">${esc(S.settings.about)}</textarea>
+<button class="btn" onclick="saveSettings()">Setting Save Karo</button>
+<h3>Products (${S.products.length})</h3>${S.products.map(p=>`<p><b>${esc(p.name)}</b> ₹${p.price} <button onclick="delProduct('${p.id}')">🗑 Delete</button></p>`).join("")}
+<button class="btn grey" onclick="closeM()">Band Karo</button>`)}
+async function decideRepair(id,ok){const r=S.repairs.find(x=>x.id==id);if(ok){r.status="accepted";await save();dashboard()}
+else{r.status="denied";await save();show(`<h2 style="color:red;text-align:center">DENIED</h2>`);setTimeout(async()=>{S.repairs=S.repairs.filter(x=>x.id!=id);await save();dashboard()},2000)}}
+async function repairDone(id){S.repairs=S.repairs.filter(x=>x.id!=id);await save();dashboard()}
+async function decideReview(id,ok){const r=S.reviews.find(x=>x.id==id);if(ok)r.status="approved";else S.reviews=S.reviews.filter(x=>x.id!=id);await save();dashboard()}
+async function delProduct(id){if(!confirm("Ye product hata du?"))return;S.products=S.products.filter(p=>p.id!=id);await save();dashboard()}
+async function saveSettings(){Object.assign(S.settings,{shopName:$("stShop").value,ownerName:$("stOwner").value,location:$("stLoc").value,phone:$("stPhone").value.replace(/\D/g,"").slice(-10),instagramUrl:$("stInsta").value.trim(),youtubeUrl:$("stYt").value.trim(),about:$("stAbout").value});await save();alert("Save ho gaya");dashboard()}
+function fileToData(file,cb){const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const sc=Math.min(1,700/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};img.src=URL.createObjectURL(file)}
+function pickPhoto(key){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>fileToData(i.files[0],async d=>{S.settings[key]=d;await save();alert("Photo lag gayi");dashboard()});i.click()}
+let newP={};
+function addProductStep1(){const cs=["Mobile","Second Hand Phone","Earbuds","Earphone","Charger","Datacable","Cover","Tempered Glass","Speaker","Other"];
+show(`<h2>Add Product</h2><p>Category chuno</p>${cs.map(c=>`<button class="btn grey" onclick="addProductForm('${c}')">${c}</button>`).join("")}<button class="btn" onclick="dashboard()">Peeche</button>`)}
+function addProductForm(catg){newP={category:catg,img:"",reviewPhotos:[]};const mobile=catg=="Mobile"||catg=="Second Hand Phone";
+const extra=mobile?`<label>RAM</label><input id="f_ram" placeholder="6GB"><label>Storage</label><input id="f_storage" placeholder="128GB"><label>Battery</label><input id="f_battery" placeholder="5000mAh">`
+:catg=="Earbuds"?`<label>Bluetooth</label><input id="f_Bluetooth" placeholder="5.3"><label>Charging Time</label><input id="f_ChargingTime"><label>Play Time</label><input id="f_PlayTime">`
+:catg=="Charger"?`<label>Watt</label><input id="f_Watt" placeholder="33W"><label>Type</label><input id="f_Type" placeholder="Type-C">`
+:catg=="Datacable"?`<label>Type</label><input id="f_Type" placeholder="Type-C"><label>Length</label><input id="f_Length" placeholder="1 meter">`:"";
+show(`<h2>Add Product - ${catg}</h2><button class="btn grey" onclick="pickProductPhoto()">${mobile?"Rail Photo Chuno":"View Photo Chuno"}</button><div id="pPrev"></div>
+<label>${mobile?"Mobile Name":"Product Name"}</label><input id="f_name"><label>Company / Brand</label><input id="f_brand">
+<label>Rate ₹</label><input id="f_price" inputmode="numeric"><label>MRP ₹ (purana rate, khali chhod sakte ho)</label><input id="f_mrp" inputmode="numeric">
+${extra}<label>Description (jaruri nahi)</label><textarea id="f_details"></textarea>
+<button class="btn grey" onclick="pickReviewPhotos()">Review Photos Chuno</button><div id="rPrev"></div>
+<button class="btn green" onclick="saveProduct()">Product Save Karo</button><button class="btn" onclick="addProductStep1()">Peeche</button>`)}
+function pickProductPhoto(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>fileToData(i.files[0],d=>{newP.img=d;$("pPrev").innerHTML=`<img src="${d}" style="width:130px;height:130px;object-fit:contain;background:#fff">`});i.click()}
+function pickReviewPhotos(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;
+i.onchange=()=>{[...i.files].forEach(f=>fileToData(f,d=>{newP.reviewPhotos.push(d);$("rPrev").innerHTML=newP.reviewPhotos.map(x=>`<img src="${x}" style="width:70px;height:70px;object-fit:cover;margin:3px;border-radius:8px">`).join("")}))};i.click()}
+async function saveProduct(){const name=$("f_name").value.trim(),price=+$("f_price").value;if(!name||!price)return alert("Naam aur Rate jarur bharo");
+const specs={};["Bluetooth","ChargingTime","PlayTime","Watt","Type","Length"].forEach(k=>{const el=$("f_"+k);if(el&&el.value.trim())specs[k.replace(/([A-Z])/g," $1").trim()]=el.value.trim()});
+S.products.unshift({id:"p"+Date.now(),name,brand:$("f_brand").value.trim(),category:newP.category,price,mrp:+$("f_mrp").value||0,
+ram:$("f_ram")?$("f_ram").value:"",storage:$("f_storage")?$("f_storage").value:"",battery:$("f_battery")?$("f_battery").value:"",
+details:$("f_details").value,img:newP.img,reviewPhotos:newP.reviewPhotos,specs});
+await save();alert("Product jud gaya, sabke phone pe dikhega.");closeM();go("home")}
+</script></body></html>
